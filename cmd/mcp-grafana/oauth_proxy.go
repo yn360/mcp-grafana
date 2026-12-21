@@ -194,7 +194,8 @@ func (p *oauthProxy) authorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'")
-	w.Header().Set("Referrer-Policy", "no-referrer")
+	// Preserve Origin on the consent POST without sending the authorization query as a referrer.
+	w.Header().Set("Referrer-Policy", "strict-origin")
 	w.Header().Set("Cache-Control", "no-store")
 	http.SetCookie(w, &http.Cookie{Name: "__Host-grafana-mcp", Value: a.browser, Path: "/", HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode, MaxAge: 900})
 	_ = approval.Execute(w, struct{ Client, Redirect, Ticket string }{client, redirect, ticket})

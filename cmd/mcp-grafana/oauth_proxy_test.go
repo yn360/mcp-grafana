@@ -87,6 +87,7 @@ func TestProxyLogin(t *testing.T) {
 	q.Set("code_challenge_method", "S256")
 	for _, approve := range []string{"no", "yes"} {
 		consentPage := authorize(200)
+		require.Equal(t, "strict-origin", consentPage.Header().Get("Referrer-Policy"))
 		cookie := consentPage.Result().Cookies()[0]
 		require.True(t, cookie.Secure && cookie.HttpOnly)
 		match := regexp.MustCompile(`name="ticket" value="([^"]+)"`).FindStringSubmatch(consentPage.Body.String())
