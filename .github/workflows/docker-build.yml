@@ -3,14 +3,9 @@ name: Build and Push Docker Image
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [main]
     paths:
-      - "gerrit_mcp_server/**"
-      - "tests/**"
-      - "Dockerfile"
-      - "pyproject.toml"
       - "VERSION"
-      - "requirements.txt"
 
 jobs:
   docker:
