@@ -136,9 +136,15 @@ func (p *oauthProxy) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /oauth/token", p.token)
 }
 
-// Only the CLI loopback callback forms are supported.
+// Loopback CLI callbacks and the Antigravity CLI OAuth callback are supported.
+const antigravityCallbackURI = "https://antigravity.google/oauth-callback"
+
 var callbackPattern = regexp.MustCompile(`^http://(localhost|127\.0\.0\.1|\[::1\]):[1-9][0-9]{0,4}/callback(/[A-Za-z0-9_-]+)?$`)
 var verifierPattern = regexp.MustCompile(`^[A-Za-z0-9._~-]{43,128}$`)
+
+func isAllowedRedirectURI(uri string) bool {
+	return uri == antigravityCallbackURI || callbackPattern.MatchString(uri)
+}
 
 func (p *oauthProxy) register(w http.ResponseWriter, r *http.Request) {
 	var request struct {
@@ -149,7 +155,7 @@ func (p *oauthProxy) register(w http.ResponseWriter, r *http.Request) {
 		reject(w, "invalid_client_metadata")
 		return
 	}
-	if len(request.Redirects) != 1 || !callbackPattern.MatchString(request.Redirects[0]) {
+	if len(request.Redirects) != 1 || !isAllowedRedirectURI(request.Redirects[0]) {
 		reject(w, "invalid_redirect_uri")
 		return
 	}

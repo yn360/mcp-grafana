@@ -72,6 +72,8 @@ func TestProxyLogin(t *testing.T) {
 		return id
 	}
 	register("https://example.org/callback", 400)
+	register("https://antigravity.google/oauth-callback/extra", 400)
+	register("https://antigravity.google/oauth-callback", 201)
 	register("http://localhost:9000/callback", 201)
 	client := register(redirect, 201)
 	verifier := oauth2.GenerateVerifier()
